@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.motomarks/mcp",
   "title": "Motomarks MCP Server",
-  "description": "Car logo API and image CDN: search automotive brands, fetch brand data, and build logo CDN URLs.",
+  "description": "Search car brands and logos as a guest. Connect an account for logo CDN URLs and API usage.",
   "version": "1.0.1",
   "websiteUrl": "https://motomarks.io/docs/mcp",
   "repository": {

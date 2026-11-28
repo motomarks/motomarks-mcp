@@ -12,7 +12,9 @@
   MCP Registry: <code>io.motomarks/mcp</code> · Auth: OAuth 2.1 or API key · Hosting: Motomarks Cloud
 </p>
 
-The Motomarks MCP Server connects MCP-compatible clients to the Motomarks brand library. Once configured, your AI tools can search automotive brands, fetch brand data and color palettes, browse logo assets, and generate ready-to-embed CDN image URLs. Authentication uses **OAuth 2.1** (browser sign-in) or a **Motomarks secret API key**, so every request respects your plan and rate limits.
+Search brands, inspect color palettes, and browse logo assets as a guest. Connect a Motomarks account to generate embeddable CDN URLs or check your API usage.
+
+Manufacturer logos are trademarks of their respective owners and are provided for identification (nominative use). See the [usage terms](https://motomarks.io/terms) and [attribution requirements](https://motomarks.io/docs/platform/attribution) before embedding a logo.
 
 With the Motomarks MCP Server, you can:
 
@@ -33,7 +35,7 @@ With the Motomarks MCP Server, you can:
 https://motomarks.io/api/mcp
 ```
 
-Transport: streamable HTTP. On first connection your client runs a browser-based OAuth flow (dynamic client registration + PKCE) against your Motomarks account. No JSON editing or manual token handling required.
+Transport: streamable HTTP. The default endpoint supports guest access. To create or verify an account, call `sign_up` with your email, then `complete_sign_up` with the six-digit code from your inbox. Email verification does not authorize the MCP client or return API keys. For persistent account access, connect to `https://motomarks.io/api/mcp?auth=oauth` and authorize the client in your browser (dynamic client registration + PKCE). You can also start directly with browser sign-in.
 
 ## Supported clients
 
@@ -60,7 +62,7 @@ For clients that only speak stdio, connect through [mcp-remote](https://www.npmj
 }
 ```
 
-Requires Node.js 20+. The proxy opens a browser for OAuth sign-in and caches tokens locally.
+Requires Node.js 20+. Use the `?auth=oauth` endpoint with the proxy for browser sign-in and local token caching.
 
 ### Headless / API key authentication
 
@@ -95,10 +97,14 @@ With the local proxy:
 | --- | --- | --- |
 | `search_brands` | read | Search published brands by name, company, or slug; optionally include CDN image URLs |
 | `get_brand` | read | Full brand detail: description, colors, palette, social links, company facts, FAQs |
-| `list_brand_assets` | read | Available logo assets (type, format, size, aspect, dimensions) with CDN URLs |
-| `build_image_url` | read | Deterministic CDN image URL using your publishable key |
+| `list_brand_assets` | read | Available logo assets (type, format, size, aspect, dimensions) |
+| `build_image_url` | account | Build a CDN URL; creates the account's first API key if needed |
 | `describe_api_endpoint` | read | HTTP reference for the raw REST API operations |
 | `get_account` | read | Your plan, attribution status, and today's usage vs. limit |
+| `sign_up` | sign-up | Send a six-digit verification code by email |
+| `complete_sign_up` | sign-up | Verify the code and direct the client to browser authorization |
+
+Brand lookups omit CDN URLs by default. When explicitly requested, they can reuse an existing publishable key but never create one. For REST credentials, use the [dashboard](https://motomarks.io/dashboard); do not paste secret keys into chat.
 
 Resources: `motomarks://docs/image-cdn`, `motomarks://docs/api-v1`, `motomarks://brand/{slug}`.
 Prompts: `find_brand_logo`, `embed_brand_image`.
@@ -124,7 +130,7 @@ MCP clients can act on your behalf. Only use trusted clients, prefer least privi
 This repo contains no server code — the server is hosted at `https://motomarks.io/api/mcp`. Publishing means listing the endpoint in registries and directories:
 
 1. Verify the `motomarks.io` domain for the `io.motomarks` registry namespace (DNS or HTTP challenge), then publish the manifest: `mcp-publisher login dns --domain motomarks.io && mcp-publisher publish` with [server.json](server.json).
-2. Submit the registry entry / repo to MCP directories (official MCP Registry, Cursor marketplace, Claude connectors, PulseMCP, Smithery, Glama).
+2. Submit the registry entry / repo to MCP directories (official MCP Registry, Cursor marketplace, Claude connectors, PulseMCP, Smithery, Glama). For a listing of the default `/api/mcp` endpoint, set `partial_auth: true`: guest brand lookups work without sign-in; CDN URLs and account usage require a connected account. The separate `?auth=oauth` endpoint requires authorization even for discovery.
 
 ## Support
 

@@ -7,15 +7,14 @@ description: Find the right Motomarks car brand logo and embed it. Use when the 
 
 ## Workflow
 
-1. **Resolve the brand.** Call `search_brands` with the user's term (name, company, or domain). If multiple results match, prefer exact brand-name matches, then ask the user only if genuinely ambiguous.
-2. **Pick the variant.** Call `list_brand_assets` for the chosen slug.
-   - `full` for general use, `badge` for compact/square contexts (favicons, avatars, tables), `wordmark` for text-led placements (navbars, footers).
-   - Prefer `webp`; use `png` when transparency compatibility matters; `svg` only when the user needs a source file (no CDN URL for svg).
-3. **Build the URL.** Call `build_image_url` with slug, type, format, size, aspect. Size guide: `xs`/`sm` for inline UI, `md` default, `lg`/`xl` for heroes.
-4. **Embed.** Produce the snippet for the user's stack (HTML `<img>`, React, or Markdown) with descriptive alt text, e.g. `alt="Toyota logo"`.
+1. **Resolve the brand.** Pass the brand name, company, or slug as `query` to `search_brands`. Use the returned `slug`; ask only if the match is ambiguous. For a palette-only request, call `get_brand` with that slug and stop.
+2. **Choose an available asset.** Call `list_brand_assets` with the slug. Use `badge` for a compact mark, `wordmark` for lettering, or `full` for the complete logo. Choose a returned WebP or PNG that fits the requested size, aspect, and color. If the requested combination is missing, offer an available alternative.
+3. **Generate a URL only for an embed or link request.** Call `build_image_url` with the selected `slug`, `type`, `format`, `size`, `aspect`, and `color`. This requires a connected account and can create its first API key. Use the returned `url` as-is; do not construct a URL or invent a token.
+4. **Embed the logo.** Return a snippet for the user's stack with appropriate alt text (e.g. `alt="Toyota"` when the mark identifies the brand). If `get_account` reports `attributionRequired: true`, include a visible [Motomarks](https://motomarks.io) attribution link.
 
 ## Rules
 
-- Never place secret keys (`sk_...`) in output; CDN URLs use the publishable `pk_` token, which is safe to embed.
-- Free-plan users must keep a visible attribution link to https://motomarks.io; mention this if `get_account` shows `attributionRequired: true` and unverified attribution.
-- Use `get_brand` for brand colors and palettes when styling around the logo.
+- Guests can search, inspect brands, and list assets on the default endpoint. Leave lookup URL flags off for discovery; lookups never provision keys.
+- If a guest needs a CDN URL, direct them to browser OAuth at `https://motomarks.io/api/mcp?auth=oauth`. On the default endpoint, `sign_up` and `complete_sign_up` can verify an email and create an account; verification alone does not authorize the client.
+- Embed only the publishable `pk_` token in the returned URL. Never ask for or print a secret key; REST keys belong in the [dashboard](https://motomarks.io/dashboard).
+- Manufacturer logos are trademarks of their respective owners, provided for identification. Follow the [usage terms](https://motomarks.io/terms) and [attribution requirements](https://motomarks.io/docs/platform/attribution).
