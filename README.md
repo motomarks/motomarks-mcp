@@ -12,6 +12,8 @@
   MCP Registry: <code>io.motomarks/mcp</code> · Auth: OAuth 2.1 or API key · Hosting: Motomarks Cloud
 </p>
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-motomarks-motomarks-mcp-10034d6c/badge.svg)](https://www.tensorblock.co/mcp/servers/github-motomarks-motomarks-mcp-10034d6c)
+
 Search brands, inspect color palettes, and browse logo assets as a guest. Connect a Motomarks account to generate embeddable CDN URLs or check your API usage.
 
 Manufacturer logos are trademarks of their respective owners and are provided for identification (nominative use). See the [usage terms](https://motomarks.io/terms) and [attribution requirements](https://motomarks.io/docs/platform/attribution) before embedding a logo.
